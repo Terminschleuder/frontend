@@ -5,7 +5,9 @@ is for and which read-only API capabilities it uses.
 
 > Routes are defined in `src/router.tsx`. The default route (`/`) is the Home / project
 > overview page. When accessed on `terminschleuder.online` or `www.terminschleuder.online`,
-> a red **testing environment banner** is displayed at the top of every page.
+> a red **testing environment banner** is displayed at the top of every page. A tristate
+> **Light / Dark / Auto** theme switcher in the header follows OS `prefers-color-scheme`
+> by default (`Auto`) or locks to `Light`/`Dark` (persisted in `localStorage`).
 
 ## Home & About — `/` and `/about`
 
