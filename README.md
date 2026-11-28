@@ -196,6 +196,9 @@ build and publish. Direct pushes to `main` are blocked by branch protection.
   and **Categories** (`/categories`).
 - **Legal pages** — **Imprint / Impressum** (`/imprint`, `/impressum`) and **Privacy
   Policy / Datenschutzerklärung** (`/privacy`, `/datenschutz`).
+- **Testing environment banner** — automatically displays a prominent red top banner
+  when accessed via `terminschleuder.online` or `www.terminschleuder.online` so visitors
+  cannot mistake the testing server for production (`terminschleuder.de`).
 - **Settings** (`/settings`) — API base URL configuration, connection test, links to
   Swagger/ReDoc/OpenAPI schema, and list of endpoints consumed.
 
