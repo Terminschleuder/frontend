@@ -45,7 +45,7 @@ rebuild**.
 
 - **Vite + React 19 + TypeScript** (`strict`), React Router v7
 - **TanStack Query v5** (caching, pagination, loading/error/empty states)
-- **Tailwind CSS v4** + shadcn-style primitives, dark mode toggle
+- **Tailwind CSS v4** + shadcn-style primitives, tristate Light / Dark / Auto theme switcher
 - **react-leaflet** + OpenStreetMap tiles, "use my location" geolocation
 - **zod** runtime validation of response shapes (drift detector)
 - **openapi-typescript** — types generated from the backend's OpenAPI schema

@@ -100,7 +100,7 @@ Key points:
 | Build | Vite 8 | dev server + production bundler |
 | UI | React 19 + TypeScript (`strict`) | React Router v7 |
 | Data | TanStack Query v5 | caching, pagination, loading/error/empty states |
-| Styling | Tailwind CSS v4 | shadcn-style primitives, dark mode toggle |
+| Styling | Tailwind CSS v4 | shadcn-style primitives, class-based `@custom-variant dark` + tristate Light / Dark / Auto switcher |
 | Maps | react-leaflet v5 + Leaflet | OpenStreetMap tiles, geolocation; **lazy-loaded** |
 | Validation | zod | runtime response-shape validation (drift detector) |
 | Types | openapi-typescript | generated from backend OpenAPI → `src/api/schema.ts` |
