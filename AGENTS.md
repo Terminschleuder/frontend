@@ -45,7 +45,7 @@ not installed on the host**. All install / build / typecheck / lint / test runs 
 **inside a container**:
 
 ```bash
-# One-off commands (mount the demo-client into a node:22-alpine container):
+# One-off commands (mount the frontend into a node:22-alpine container):
 docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "npm ci"
 
 docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "npm run typecheck"
@@ -55,10 +55,17 @@ docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "npm run build"
 ```
 
 The production image is built from `Dockerfile` (multi-stage `node` build → `nginx`
-serving static `dist/`); it is **origin-agnostic** — it defaults to the public backend
-(`https://terminschleuder.online`) with no prompt, and the API base URL is adjustable in
-the browser (Settings page), persisted to `localStorage`, so one image runs against any
-backend with no rebuild.
+serving static `dist/`); it is **origin-agnostic** — it defaults to `window.location.origin`
+(same-origin behind Caddy, which routes `/api/*` to the backend and `/*` to this frontend),
+and the API base URL remains adjustable in the browser (Settings page, persisted to
+`localStorage`), so one image runs against `terminschleuder.de` (prod),
+`terminschleuder.online` (testing), or any local backend with no rebuild.
+
+> **Terminology & ownership:** This repository is the **official, sole frontend** for
+> terminschleuder (never refer to it as "demo" or "demo client"). It owns all public-facing
+> pages, including the homepage / project overview (`/` and `/about`), Imprint / Impressum
+> (`/imprint`, `/impressum`), and Privacy Policy / Datenschutzerklärung (`/privacy`,
+> `/datenschutz`).
 
 ## Verification gate (do this before committing)
 

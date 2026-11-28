@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { DEFAULT_API_URL } from "@/config/constants";
 import { joinUrl } from "@/lib/url";
 
-/** Every endpoint the demo calls — so the user sees exactly what's in use. */
+/** Every endpoint the frontend calls — so users and integrators see what's in use. */
 const ENDPOINTS = [
   { method: "GET", path: "/api/cities/", note: "city catalog (search/filter/order; paginated)" },
   { method: "GET", path: "/api/cities/all/", note: "full catalog, unpaginated (~2131 cities)" },
@@ -20,7 +20,7 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/organizations/<slug>/events/", note: "an org's published events" },
   { method: "GET", path: "/api/venues/", note: "venues (search/city filter)" },
   { method: "GET", path: "/api/categories/", note: "categories" },
-  { method: "GET", path: "/api/schema/", note: "OpenAPI 3 schema (this demo's type source)" },
+  { method: "GET", path: "/api/schema/", note: "OpenAPI 3 schema (this frontend's type source)" },
   { method: "GET", path: "/api/schema/swagger-ui/", note: "interactive API docs" },
   { method: "GET", path: "/api/schema/redoc/", note: "ReDoc API docs" },
 ];
@@ -83,7 +83,8 @@ export function SettingsPage() {
             onKeyDown={(e) => e.key === "Enter" && save()}
           />
           <span className="text-xs text-slate-400">
-            This demo reads the API read-only from this URL. It's stored in your
+            The frontend reads the public events API from this URL (defaulting
+            to the current origin). Any custom override is stored in your
             browser's localStorage.
           </span>
         </label>
@@ -124,11 +125,11 @@ export function SettingsPage() {
       </Card>
 
       <Card className="p-4">
-        <h2 className="text-sm font-semibold">Endpoints this demo calls</h2>
+        <h2 className="text-sm font-semibold">Endpoints this frontend calls</h2>
         <p className="mt-1 text-xs text-slate-400">
-          All read-only (GET). The backend must be running, seeded
-          (<code>seed_cities</code>, optionally <code>seed_demo</code>), and
-          CORS-enabled for the demo's origin.
+          All read-only (GET). In production and testing, Caddy routes{" "}
+          <code>/api/*</code> on the same origin to the backend; for cross-origin
+          development, the backend enables CORS for read-only requests.
         </p>
         <table className="mt-3 w-full text-left text-xs">
           <thead className="text-slate-400">

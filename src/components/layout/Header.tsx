@@ -4,11 +4,12 @@ import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/cn";
 
 const NAV = [
-  { to: "/cities", label: "Cities" },
   { to: "/events", label: "Events" },
+  { to: "/cities", label: "Cities" },
   { to: "/organizations", label: "Organizations" },
   { to: "/venues", label: "Venues" },
   { to: "/categories", label: "Categories" },
+  { to: "/about", label: "About" },
 ];
 
 export function Header() {
@@ -18,7 +19,6 @@ export function Header() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <span aria-hidden>📅</span>
           <span>terminschleuder</span>
-          <span className="text-xs font-normal text-slate-400">demo</span>
         </Link>
 
         <nav className="ml-2 flex flex-wrap items-center gap-1 text-sm">
