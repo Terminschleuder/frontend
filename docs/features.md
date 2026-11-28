@@ -1,26 +1,24 @@
-# Features — a use-case guide
+# Features — page guide
 
-This is a first-time-visitor guide to the demo client: what each page is for and which
-read-only API capability it demonstrates. It doubles as a tour of *everything an
-unauthenticated customer can do* against the terminschleuder events API.
+This is a visitor and contributor guide to the terminschleuder frontend: what each page
+is for and which read-only API capabilities it uses.
 
-> Routes are defined in `src/router.tsx`. The default route (`/`) is the Cities page.
+> Routes are defined in `src/router.tsx`. The default route (`/`) is the Home / project
+> overview page.
 
-## Cities — `/` and `/cities`
+## Home & About — `/` and `/about`
 
-The entry point. Demonstrates the city gazetteer.
+The public landing page (migrated from the backend's former marketing template):
 
-- **Search** by name, **filter** by country code, **order** (name / population), **paginate**.
-  → `GET /api/cities/`
-- **Load all** toggle → fetches the full unpaginated catalog → `GET /api/cities/all/`
-  (~2131 cities). Used by the map tab and the comboboxes elsewhere.
-- **Map tab** — Leaflet markers for the loaded cities → lazily-loaded map chunk.
-- **Find events near this city** — links to the Events page with `near_city=<slug>`,
-  demonstrating the proximity-by-city capability.
+- Project summary with primary calls to action (**Explore events**, **Browse cities**,
+  **Explore the API**).
+- Platform capability overview (proximity search, city gazetteer, ingestion & provenance,
+  multi-tenant ownership, read-only public API, open web frontend).
+- Live API `curl` + JSON example dynamically bound to the active origin / configured API URL.
 
 ## Events — `/events`
 
-The centerpiece. Demonstrates proximity, the exact-city filter, and every scalar filter.
+The discovery centerpiece: proximity search, exact-city filter, and scalar filters.
 
 - **Proximity toggle** (radio): *None* / *Near a city* / *Near coordinates*.
   - *Near a city* → a **typeable city combobox** (`valueKey="slug"`) → `near_city=<slug>`
@@ -41,7 +39,7 @@ See `docs/api-reference.md` → Events for the full param table.
 
 ## Event detail — `/events/:id`
 
-A single event, fully expanded. Demonstrates the detail endpoint and provenance.
+A single event, fully expanded, with provenance.
 
 - **Hero image banner** — falls back to a branded SVG placeholder when `hero_image` is null.
 - Full description, **date** (absolute + relative), **venue + map** (lazily loaded, only
@@ -51,15 +49,22 @@ A single event, fully expanded. Demonstrates the detail endpoint and provenance.
 - Lifecycle timestamps (published / created / updated, relative).
   → `GET /api/events/<id>/`
 
-## Organizations — `/organizations`
+## Cities — `/cities`
+
+The European city gazetteer browser.
+
+- **Search** by name, **filter** by country code, **order** (name / population), **paginate**.
+  → `GET /api/cities/`
+- **Load all** toggle → fetches the full unpaginated catalog → `GET /api/cities/all/`
+  (~2131 cities). Used by the map tab and the comboboxes elsewhere.
+- **Map tab** — Leaflet markers for the loaded cities → lazily-loaded map chunk.
+- **Find events near this city** — links to the Events page with `near_city=<slug>`.
+
+## Organizations — `/organizations` and `/organizations/:slug`
 
 - List with search, ordering, pagination → `GET /api/organizations/`.
-- Each card links to the detail page.
-
-## Organization detail — `/organizations/:slug`
-
-- The organization's profile + its **published events** (reusing the events list UI).
-  → `GET /api/organizations/<slug>/` and `GET /api/organizations/<slug>/events/`.
+- Organization detail page showing profile + its **published events** →
+  `GET /api/organizations/<slug>/` and `GET /api/organizations/<slug>/events/`.
 
 ## Venues — `/venues`
 
@@ -70,8 +75,18 @@ A single event, fully expanded. Demonstrates the detail endpoint and provenance.
 
 - Search + pagination of the category catalog. → `GET /api/categories/`
 
+## Legal pages — `/imprint` (`/impressum`) and `/privacy` (`/datenschutz`)
+
+- **Imprint / Impressum** — legal notice pursuant to § 5 DDG / § 18 Abs. 2 MStV (with
+  operator contact placeholders ready to populate for production), open-source license,
+  and OpenStreetMap / GeoNames attributions.
+- **Privacy Policy / Datenschutzerklärung** — GDPR / DSGVO notice covering server access
+  logs, strictly functional `localStorage` keys (`terminschleuder.theme`,
+  `terminschleuder.apiBaseUrl`), optional browser geolocation, lazy-loaded OpenStreetMap
+  map tiles, directory data, and data subject rights.
+
 ## Settings — `/settings`
 
-- The **API configuration UI**: edit / save / clear the base URL, **test connection**
-  (raw `GET /api/schema/` → status), and links to the backend's Swagger / ReDoc / schema.
-- Lists every endpoint the demo calls, so the configuration surface is self-documenting.
+- **API configuration UI**: edit / save / reset the base URL (defaults to
+  `window.location.origin`), **test connection** (`GET /api/schema/`), links to
+  Swagger / ReDoc / raw OpenAPI schema, and list of endpoints consumed.

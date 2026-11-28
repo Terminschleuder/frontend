@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Runtime validation of the response shapes we render — a cheap drift detector.
- * If the API and the schema ever disagree, zod throws and the demo surfaces a
+ * If the API and the schema ever disagree, zod throws and the frontend surfaces a
  * visible error instead of rendering garbage. Keep these aligned with types.ts
  * and the backend serializers.
  */

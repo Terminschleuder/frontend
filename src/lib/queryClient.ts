@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 
-/** Shared query client. Conservative retry + stale times for a read-only demo. */
+/** Shared query client. Conservative retry + stale times for read-only queries. */
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

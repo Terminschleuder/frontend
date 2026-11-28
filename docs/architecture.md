@@ -2,36 +2,37 @@
 
 ## Purpose
 
-The terminschleuder **demo client** is a **read-only, unauthenticated** React SPA that
-demonstrates *everything a public customer can do* against the
-[terminschleuder](../../backend) events API: browse the city catalog, search events,
-filter by proximity / city / org / type / attendance / date, page through results, inspect
-event detail with hero images and provenance, and explore organizations, venues, and
-categories — plus an interactive Leaflet map and geolocation.
+The terminschleuder **frontend** is the **official public, read-only React SPA** for the
+[terminschleuder](../../backend) events platform. It serves the project homepage/overview,
+legal pages (Imprint / Impressum, Privacy Policy / Datenschutzerklärung), and the full
+public discovery interface: browse the city catalog, search events, filter by proximity /
+city / org / type / attendance / date, page through results, inspect event detail with hero
+images and provenance, and explore organizations, venues, and categories — plus interactive
+Leaflet maps and browser geolocation.
 
 It is a **completely distinct project** from the backend (own folder, own git repo). It
 **never authenticates or writes**; it only issues `GET` requests to the read-only public
-endpoints. There is intentionally no register/login/token/api-keys UI — those are not
-"unauthenticated customer" behaviour.
+endpoints. Operator workflows live in the backend backoffice at `/admin/`.
 
-## The defining constraint: origin-agnostic, runtime-configured API URL
+## The defining constraint: origin-agnostic, same-origin-first API URL
 
-A single built image must run against *any* backend (local, staging, prod) with no
-rebuild. The API base URL is therefore adjustable at runtime, not fixed per deploy:
+A single built image runs against *any* environment (`terminschleuder.de` production,
+`terminschleuder.online` testing, or local development) with no rebuild:
 
-- The demo ships with a **built-in default** (`https://terminschleuder.online`) so it
-  renders data on first load with **no onboarding prompt**.
-- A user-set URL is persisted to `localStorage` (`terminschleuder.demo.apiBaseUrl`) and
-  always wins over the built-in default.
+- The frontend defaults to **`window.location.origin`** (same-origin behind Caddy in
+  [`Terminschleuder/deployment`](https://github.com/Terminschleuder/deployment), where
+  Caddy routes `/api/*`, `/admin/*`, `/media/*`, and `/static/*` to the backend and `/*`
+  to this frontend).
+- A user-set URL is persisted to `localStorage` (`terminschleuder.apiBaseUrl`) and
+  always wins over the default.
 - It can be changed any time from the **Settings** page (gear icon); "Reset to default"
-  reverts to the built-in URL.
-- `VITE_DEFAULT_API_URL` overrides the built-in default at build time (e.g. to point a
-  deploy at a staging backend, or set it to `""` to restore the first-run onboarding
-  prompt) — but the runtime value in `localStorage` always wins.
+  reverts to `window.location.origin`.
+- `VITE_DEFAULT_API_URL` overrides the default at build time (e.g. `http://localhost:8000`
+  for local Vite dev, or `""` to restore the first-run onboarding prompt) — the runtime
+  value in `localStorage` still wins.
 
-The backend enables CORS for read-only `GET/HEAD/OPTIONS` from all origins, so the SPA
-calls the configured URL directly from the browser (no same-origin proxy needed). An
-optional `/api/` reverse proxy is commented out in `nginx.conf` for same-origin deploys.
+The backend also enables CORS for read-only `GET/HEAD/OPTIONS` from all origins, so
+cross-origin local dev or external client embeddings work without a proxy.
 
 ## High-level data flow
 
@@ -109,12 +110,11 @@ Key points:
 ## Configuration
 
 All optional, build-time via `.env` (see `.env.example`). The runtime API URL set in
-the browser always wins — these only override the built-in default
-(`https://terminschleuder.online`).
+the browser always wins — these only override the default (`window.location.origin`).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_DEFAULT_API_URL` | `https://terminschleuder.online` | Overrides the built-in default API URL used on first run. Set to `""` to restore the first-run onboarding prompt. |
+| `VITE_DEFAULT_API_URL` | `window.location.origin` (fallback `https://terminschleuder.de`) | Overrides the default API URL used on first run. Set to `""` to restore the first-run onboarding prompt. |
 | `VITE_MAP_TILES_URL` | OpenStreetMap | Override the Leaflet tile layer. |
 
 ## OpenAPI → TypeScript codegen
@@ -125,10 +125,10 @@ Types are generated from the backend's OpenAPI schema, not hand-maintained:
 # 1. Export the schema from the backend:
 cd ../backend
 docker compose exec web python manage.py spectacular --file openapi.yaml --validate
-# (or: curl http://localhost:8000/api/schema/?format=json -o ../demo-client/openapi.json)
+# (or: curl http://localhost:8000/api/schema/?format=json -o ../frontend/openapi.json)
 
 # 2. Regenerate:
-cd ../demo-client
+cd ../frontend
 npm run gen:types    # openapi-typescript openapi.json -o src/api/schema.ts
 ```
 
@@ -160,7 +160,7 @@ flowchart TB
 ```
 
 ```
-demo-client/
+frontend/
 ├── src/
 │   ├── api/        typed client, fetchers, zod schemas, OpenAPI-generated schema, types
 │   ├── components/ ui primitives + feature components (events/cities/map/layout/config/common)

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-const THEME_KEY = "terminschleuder.demo.theme";
+const THEME_KEY = "terminschleuder.theme";
 
 /** Dark-mode toggle persisted to localStorage; applies `.dark` on <html>. */
 export function ThemeToggle() {
