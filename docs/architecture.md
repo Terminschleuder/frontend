@@ -23,6 +23,9 @@ A single built image runs against *any* environment (`terminschleuder.de` produc
   [`Terminschleuder/deployment`](https://github.com/Terminschleuder/deployment), where
   Caddy routes `/api/*`, `/admin/*`, `/media/*`, and `/static/*` to the backend and `/*`
   to this frontend).
+- When served on `terminschleuder.online` or `www.terminschleuder.online`, `TestingBanner`
+  automatically renders a red top notice so the same container image clearly distinguishes
+  testing from production (`terminschleuder.de`) at runtime.
 - A user-set URL is persisted to `localStorage` (`terminschleuder.apiBaseUrl`) and
   always wins over the default.
 - It can be changed any time from the **Settings** page (gear icon); "Reset to default"

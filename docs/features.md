@@ -4,7 +4,8 @@ This is a visitor and contributor guide to the terminschleuder frontend: what ea
 is for and which read-only API capabilities it uses.
 
 > Routes are defined in `src/router.tsx`. The default route (`/`) is the Home / project
-> overview page.
+> overview page. When accessed on `terminschleuder.online` or `www.terminschleuder.online`,
+> a red **testing environment banner** is displayed at the top of every page.
 
 ## Home & About — `/` and `/about`
 

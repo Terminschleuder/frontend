@@ -43,3 +43,14 @@ export const MAP_TILES_ATTRIBUTION =
 /** Default page size for list views (the backend caps at 1000). */
 export const DEFAULT_PAGE_SIZE = 25;
 export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
+const TESTING_HOSTNAMES = new Set([
+  "terminschleuder.online",
+  "www.terminschleuder.online",
+]);
+
+/** Return true if the given hostname belongs to the testing environment. */
+export function isTestingHostname(hostname: string): boolean {
+  const normalized = hostname.trim().toLowerCase().replace(/\.$/, "");
+  return TESTING_HOSTNAMES.has(normalized);
+}
