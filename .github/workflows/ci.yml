@@ -131,7 +131,7 @@ jobs:
             type=sha,format=short
           labels: |
             org.opencontainers.image.title=terminschleuder-frontend
-            org.opencontainers.image.description=Read-only React demo client for the terminschleuder events API
+            org.opencontainers.image.description=Official React web frontend for the terminschleuder events platform
             org.opencontainers.image.licenses=Apache-2.0
 
       # Dry runs (workflow_dispatch with dry_run=true) build but don't push.
