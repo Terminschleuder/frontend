@@ -1,8 +1,9 @@
 # Contributing
 
-Thanks for working on the terminschleuder demo client! This is a **read-only
+Thanks for working on the terminschleuder frontend! This is a **read-only
 React + TypeScript** SPA that consumes the [terminschleuder](../backend) events
-API. Before your first change, please read [`AGENTS.md`](AGENTS.md) — it states
+API and serves all public pages (home/about, event/city discovery, imprint, privacy).
+Before your first change, please read [`AGENTS.md`](AGENTS.md) — it states
 the one rule (keep code, tests, README, and `docs/` in sync) and the
 container-first workflow.
 
@@ -24,9 +25,10 @@ docker run --rm -p 5173:5173 -v "$(pwd):/app" -w /app node:22-alpine \
   sh -c "npm run dev -- --host 0.0.0.0"
 ```
 
-Then open http://localhost:5173. The demo defaults to the public backend
-(`https://terminschleuder.online`); to point it at your local backend, change the API
-URL in **Settings** to `http://localhost:8000`.
+Then open http://localhost:5173. The frontend defaults to `window.location.origin`
+(same-origin behind Caddy in deployed environments); to point local Vite dev at your
+local backend, set `VITE_DEFAULT_API_URL=http://localhost:8000` or change the API URL
+in **Settings** to `http://localhost:8000`.
 
 ## Verification gate (before every commit)
 
@@ -57,10 +59,10 @@ Types are generated from the backend's OpenAPI schema (a committed
 # 1. From the backend, export the schema:
 cd ../backend
 docker compose exec web python manage.py spectacular --file openapi.yaml --validate
-# (or: curl http://localhost:8000/api/schema/?format=json -o ../demo-client/openapi.json)
+# (or: curl http://localhost:8000/api/schema/?format=json -o ../frontend/openapi.json)
 
-# 2. From the demo client, regenerate:
-cd ../demo-client
+# 2. From the frontend, regenerate:
+cd ../frontend
 docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "npm run gen:types"
 ```
 
