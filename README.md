@@ -1,25 +1,29 @@
-# terminschleuder demo client
+# terminschleuder frontend
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 ![Node](https://img.shields.io/badge/node-22-green)
 
-A **read-only React + TypeScript** demo customer site for the
-[terminschleuder](../backend) events API. It demonstrates **everything an
-unauthenticated client can do**: city catalog + search, proximity by city and
-by coordinates (`near_city` vs `lat/lon`), event-type / attendance / org /
-date filters, ordering, pagination, organizations + their events, venues,
-categories, event detail with hero images and provenance — plus an interactive
-Leaflet map and geolocation.
+The **official public React + TypeScript web frontend** for the
+[terminschleuder](../backend) geospatial events platform. It serves the project
+landing/overview page, legal pages (**Imprint / Impressum**, **Privacy Policy /
+Datenschutzerklärung**), and the full public discovery interface: city catalog +
+search, proximity by city and by coordinates (`near_city` vs `lat/lon`),
+event-type / attendance / org / date filters, ordering, pagination,
+organizations + their events, venues, categories, event detail with hero images
+and provenance — plus interactive Leaflet maps and browser geolocation.
 
-The demo **defaults to the public backend** (`https://terminschleuder.online`) and
-needs no setup — it renders data on first load with no prompt. The API base URL is
-**adjustable in the UI** (Settings page): the demo user can see and change it, test the
-connection, and open the backend's self-describing OpenAPI / Swagger / ReDoc docs. The
-URL is persisted to `localStorage`, so one Docker image runs against any backend — no
-rebuild needed to retarget.
+In deployed environments (via
+[`Terminschleuder/deployment`](https://github.com/Terminschleuder/deployment)),
+Caddy serves the frontend and backend under a **single domain**
+(`terminschleuder.de` for production, `terminschleuder.online` for testing),
+routing `/api/*`, `/admin/*`, `/media/*`, and `/static/*` to the backend and
+everything else to this frontend. The frontend defaults its API base URL to
+`window.location.origin` (and remains overridable in Settings via
+`localStorage`), so **one Docker image runs against any environment with no
+rebuild**.
 
 > This is a **completely distinct project** from `../backend` (own folder, own
-> git repo). It only reads the API; it never authenticates or writes.
+> git repo). It only reads the public API; it never authenticates or writes.
 
 ## Contents
 
@@ -29,8 +33,8 @@ rebuild needed to retarget.
 - [Scripts](#scripts)
 - [Regenerating types](#regenerating-types)
 - [Run with Docker](#run-with-docker)
-- [Deploy on a container hoster](#deploy-on-a-container-hoster)
-- [What the demo shows](#what-the-demo-shows-every-unauthenticated-capability)
+- [Deployment](#deployment)
+- [Features & pages](#features--pages)
 - [Configuration](#configuration)
 - [Documentation](#documentation)
 - [Notes & caveats](#notes--caveats)
@@ -41,7 +45,7 @@ rebuild needed to retarget.
 
 - **Vite + React 19 + TypeScript** (`strict`), React Router v7
 - **TanStack Query v5** (caching, pagination, loading/error/empty states)
-- **Tailwind CSS v4** + shadcn-style primitives, dark mode toggle
+- **Tailwind CSS v4** + shadcn-style primitives, tristate Light / Dark / Auto theme switcher
 - **react-leaflet** + OpenStreetMap tiles, "use my location" geolocation
 - **zod** runtime validation of response shapes (drift detector)
 - **openapi-typescript** — types generated from the backend's OpenAPI schema
@@ -50,23 +54,20 @@ rebuild needed to retarget.
 
 ## Prerequisites
 
-The **backend must be running, seeded, and CORS-enabled**:
+For local development against a local API, the **backend must be running,
+seeded, and CORS-enabled**:
 
 ```bash
 cd ../backend
 ./start.sh                                   # db + web on :8000
 docker compose exec web python manage.py seed_cities      # 2131-city gazetteer
-docker compose exec web python manage.py seed_demo        # rich demo data + hero images
+docker compose exec web python manage.py seed_demo        # optional sample data + hero images
 ```
-
-Phases 0–0d of the backend already add `django-cors-headers` (read-only
-GET/HEAD/OPTIONS, all origins by default) and `drf-spectacular`
-(`/api/schema/` + Swagger + ReDoc).
 
 ## Develop
 
-> **Container-first.** Node and npm are **not installed on the host** — the prod
-> machine only pulls the image, and we keep the local environment identical to CI.
+> **Container-first.** Node and npm are **not installed on the host** — servers
+> only pull the container image, and we keep the local environment identical to CI.
 > Run install / build / test inside a `node:22-alpine` container (see
 > [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
@@ -82,9 +83,10 @@ docker run --rm -p 5173:5173 -v "$(pwd):/app" -w /app node:22-alpine \
 docker run --rm -v "$(pwd):/app" -w /app node:22-alpine sh -c "npm run gen:types"
 ```
 
-Open http://localhost:5173. The demo defaults to the public backend
-(`https://terminschleuder.online`); to point it at your local backend instead, change
-the API URL in **Settings** (gear icon) to `http://localhost:8000`.
+Open http://localhost:5173. Because local Vite dev runs on `:5173` while the
+local Django backend runs on `:8000`, either set
+`VITE_DEFAULT_API_URL=http://localhost:8000` in `.env.local` or change the API
+URL in **Settings** (gear icon) to `http://localhost:8000`.
 
 ## Scripts
 
@@ -108,10 +110,10 @@ Types are generated from the backend's OpenAPI schema, not hand-maintained:
 # from the backend, export the schema:
 cd ../backend
 docker compose exec web python manage.py spectacular --file openapi.yaml --validate
-# (or: curl http://localhost:8000/api/schema/?format=json -o ../demo-client/openapi.json)
+# (or: curl http://localhost:8000/api/schema/?format=json -o ../frontend/openapi.json)
 
-# from the demo client, regenerate:
-cd ../demo-client
+# from the frontend, regenerate:
+cd ../frontend
 npm run gen:types    # openapi-typescript openapi.json -o src/api/schema.ts
 ```
 
@@ -125,59 +127,39 @@ The published image is all you need — **no clone required**. Pull it and run:
 ```bash
 docker pull ghcr.io/terminschleuder/frontend:latest
 docker run -p 8080:8080 ghcr.io/terminschleuder/frontend:latest
-# open http://localhost:8080, set the API URL in Settings
+# open http://localhost:8080 (set a custom API URL in Settings if not behind Caddy)
 ```
 
 To build from source instead (e.g. for an unreleased change):
 
 ```bash
-docker build -t terminschleuder-demo .
-docker run -p 8080:8080 terminschleuder-demo
+docker build -t terminschleuder-frontend .
+docker run -p 8080:8080 terminschleuder-frontend
 ```
 
-The runtime image is `nginxinc/nginx-unprivileged` (non-root, listens on 8080 — no
-privileged port binding).
+The runtime image is `nginxinc/nginx-unprivileged` (non-root, listens on 8080 —
+no privileged port binding).
 
-The image is origin-agnostic (the API URL is set in the browser), so the same
-build runs against a local, staging, or prod backend.
+## Deployment
 
-## Deploy on a container hoster
+### Standard server deployment (Docker Compose + Caddy)
 
-For a hoster that runs containers **without docker compose** — an
-app-platform-style UI (deploy by image, per-app env panel) or a plain host
-where you `docker run` yourself — this container is the simplest of the four:
+On the dedicated testing (`terminschleuder.online`) and production
+(`terminschleuder.de`) servers, deployment is handled by the
+[`Terminschleuder/deployment`](https://github.com/Terminschleuder/deployment)
+repository. Caddy terminates HTTPS and proxies `/api/*`, `/admin/*`, `/media/*`,
+and `/static/*` to `backend:8000` and all other routes to `frontend:8080`.
+Because `DEFAULT_API_URL` uses `window.location.origin`, zero runtime env vars
+or rebuilds are needed.
+
+### Standalone container hoster
 
 | Field | Value |
 | --- | --- |
-| Image | `ghcr.io/terminschleuder/frontend:<release-version>` (pin it — see [Container images & releases](#container-images--releases)) |
-| Env vars | **none — the env panel can stay empty.** This image takes zero runtime env vars. |
-| Port | `8080` (publish/route it as the app's HTTP port) |
+| Image | `ghcr.io/terminschleuder/frontend:<release-version>` (or `latest`) |
+| Env vars | **none** — zero runtime env vars required |
+| Port | `8080` |
 | Volume | none |
-| Links to other containers | **none.** The frontend never talks to the backend — the *browser* calls the backend's public URL directly, with the API base URL set in the app's Settings page (stored in the browser's localStorage). |
-
-That means: deploy the image, route port `8080`, done — the same image runs
-against any backend.
-
-Two follow-ups that live on the **backend**, not here:
-
-- **Set the API base URL** — open the deployed app, go to Settings, and point
-  it at your backend's public URL (e.g. `https://api.example.com`). The event
-  list filling in is your deployment smoke test.
-- **CORS** — because the browser (not the frontend container) calls the
-  backend, the backend must allow the frontend's origin. The backend's
-  default `CORS_ALLOW_ALL_ORIGINS=True` does; see the backend README if you
-  want to restrict it.
-
-Plain-host equivalent of the UI steps above:
-
-```bash
-docker run -d --name ts-app --restart unless-stopped \
-  -p 8080:8080 ghcr.io/terminschleuder/frontend:<release-version>
-```
-
-For the full four-container story (db → backend → frontend → extractor,
-start order, verification, troubleshooting), see the backend's
-[deployment guide](https://github.com/Terminschleuder/backend/blob/main/docs/deployment.md).
 
 ### Container images & releases
 
@@ -196,53 +178,52 @@ docker pull ghcr.io/terminschleuder/frontend:<release-version>
 Development follows a `develop` → `main` cycle: work lands on `develop`, PRs to `main`
 build and publish. Direct pushes to `main` are blocked by branch protection.
 
-## What the demo shows (every unauthenticated capability)
+## Features & pages
 
-- **Cities** — search, country filter, ordering, pagination, "load all"
-  unpaginated catalog, a map tab, and "Find events near this city".
-- **Events** — the centerpiece: proximity toggle (near a city / near
-  coordinates with "use my location" / none), the distinct `city` exact filter
-  vs `near_city` — both as **typeable city comboboxes** (the `city` filter sends
-  the city **name**, the `near_city` picker sends the **slug**), organization /
-  event-type / attendance / date-range filters, search, ordering (ignored while
-  a proximity filter is active — matching the backend), pagination + page size,
-  list & map tabs. A banner notes online events are excluded from proximity.
-  `status` is intentionally omitted (a no-op for anonymous users — the queryset
-  forces `published`).
-- **Event detail** — **hero image banner** (falls back to a branded SVG
-  placeholder when the API returns none), full description, venue + map,
-  organization link, categories, capacity, provenance (`original_url`,
-  `original_platform`, nested `source` / `promoted_from`), lifecycle timestamps.
-- **Organizations** + **organization detail** (its published events).
-- **Venues** (search, city filter, mini-map) and **Categories**.
-- **Settings** — the API config UI: edit/save/clear the URL, test connection,
-  links to Swagger/ReDoc/schema, and the full list of endpoints the demo calls.
+- **Home & About** (`/` and `/about`) — project landing page, feature overview,
+  quick links to Events, Cities, API docs, and the Backend / Admin backoffice (`/admin/`),
+  plus a live API example using the active origin.
+- **Events** (`/events`) — proximity toggle (near a city / near coordinates with
+  "use my location" / none), exact `city` filter vs `near_city` — both as typeable
+  city comboboxes — plus organization / event-type / attendance / date-range filters,
+  search, ordering, pagination, list & map tabs.
+- **Event detail** (`/events/:id`) — hero image banner (falls back to a branded SVG
+  placeholder), full description, venue + map, organization link, categories, capacity,
+  provenance (`original_url`, `original_platform`, nested `source` / `promoted_from`),
+  lifecycle timestamps.
+- **Cities** (`/cities`) — search, country filter, ordering, pagination, "load all"
+  unpaginated catalog, map tab, and "Find events near this city".
+- **Organizations** (`/organizations`, `/organizations/:slug`), **Venues** (`/venues`),
+  and **Categories** (`/categories`).
+- **Legal pages** — **Imprint / Impressum** (`/imprint`, `/impressum`) and **Privacy
+  Policy / Datenschutzerklärung** (`/privacy`, `/datenschutz`).
+- **Testing environment banner** — automatically displays a prominent red top banner
+  when accessed via `terminschleuder.online` or `www.terminschleuder.online` so visitors
+  cannot mistake the testing server for production (`terminschleuder.de`).
+- **Settings** (`/settings`) — API base URL configuration, connection test, links to
+  Swagger/ReDoc/OpenAPI schema, and list of endpoints consumed.
 
 ## Notes & caveats
 
 - **Geolocation** requires a secure origin (`https://` or `localhost`); on plain
   HTTP non-localhost it silently won't work.
-- **Map tiles** are OpenStreetMap — attribution is rendered on every map;
-  respect the [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
-- **`/api/cities/all/`** returns ~2131 cities in one response — fetched on the
-  map tab, when "load all" is toggled, or when a **city combobox** is focused (the
-  Events page `city` / `near_city` pickers defer the fetch until then).
-- Read-only: no register/login/token/api-keys UI — those aren't "unauthenticated
-  customer" behaviour.
-- **Bundle splitting**: the framework (React/Router/TanStack Query) is split into
-  a long-cacheable `vendor` chunk, and **Leaflet is lazy-loaded** — the map chunk
-  (`MapView` + per-page `EventMap`/`CityMap`/`VenueMap` wrappers) is only
-  downloaded when a user actually opens a map. The initial load never pays for
-  Leaflet.
+- **Map tiles** are OpenStreetMap — attribution is rendered on every map and in the
+  footer; respect the [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+- **`/api/cities/all/`** returns ~2131 cities in one response — fetched lazily on
+  the map tab, when "load all" is toggled, or when a city combobox is focused.
+- Read-only: no register/login/token/api-keys UI — operators manage data in the
+  backend backoffice at `/admin/`.
+- **Bundle splitting**: React/Router/TanStack Query are split into a long-cacheable
+  `vendor` chunk, and **Leaflet is lazy-loaded** only when a map is opened.
 
 ## Configuration
 
-All optional, build-time via `.env` (see [`.env.example`](.env.example)). The
-runtime API URL set in the browser always wins — these only override defaults.
+All optional, build-time via `.env` (see [`.env.example`](.env.example)). Any runtime
+API URL set in Settings (`localStorage`) always wins.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_DEFAULT_API_URL` | `https://terminschleuder.online` | Overrides the built-in default API URL used on first run (before the user sets one). Set to an empty string to restore the first-run onboarding prompt. |
+| `VITE_DEFAULT_API_URL` | `window.location.origin` (fallback `https://terminschleuder.de`) | Overrides the default API URL used on first run. Set to `http://localhost:8000` for local Vite dev, or `""` to show the first-run onboarding prompt. |
 | `VITE_MAP_TILES_URL` | OpenStreetMap | Override the Leaflet tile layer. |
 
 ## Documentation
@@ -255,7 +236,7 @@ runtime API URL set in the browser always wins — these only override defaults.
 | [`docs/architecture.md`](docs/architecture.md) | High-level design, request lifecycle, tech stack, config, project layout. |
 | [`docs/api-reference.md`](docs/api-reference.md) | Every read-only endpoint the SPA consumes, with param tables. |
 | [`docs/data-model.md`](docs/data-model.md) | The client-side TypeScript types as an ER diagram + field tables. |
-| [`docs/features.md`](docs/features.md) | Per-page use-case guide for first-time visitors. |
+| [`docs/features.md`](docs/features.md) | Per-page guide covering public pages, discovery views, legal pages, and settings. |
 
 ## Project structure
 
@@ -266,7 +247,7 @@ src/
 ├── config/     ApiConfig context/provider, localStorage, build-time constants
 ├── hooks/      TanStack Query hooks (useEvents, useCities, useOrganizations, useVenues, …)
 ├── lib/        small helpers (cn, formatters, geo, url, queryClient)
-├── pages/      one per route
+├── pages/      Home, Events, EventDetail, Cities, Organizations, Venues, Categories, Imprint, Privacy, Settings
 └── tests/      Vitest + RTL + MSW fixtures/handlers/test-utils
 docs/           functional documentation
 public/         static assets (incl. placeholder-hero.svg fallback)
@@ -277,22 +258,15 @@ openapi.json    committed backend schema (offline codegen)
 
 ## Troubleshooting
 
-- **CORS errors / "connection test" fails** — the backend must be running, seeded,
-  and have `django-cors-headers` allowing your origin (it does by default). Confirm
-  the URL in Settings points at the backend (e.g. `http://localhost:8000`).
-- **Geolocation does nothing** — it requires a secure origin (`https://` or
-  `localhost`); on plain HTTP non-localhost it silently won't work.
-- **Want the first-run onboarding prompt back?** — it's off by default because the
-  demo ships with a built-in API URL (`https://terminschleuder.online`). Set
-  `VITE_DEFAULT_API_URL=""` at build time to restore the prompt, or just change the
-  URL in Settings (persisted to `localStorage` under `terminschleuder.demo.apiBaseUrl`;
-  "Reset to default" there reverts to the built-in URL).
-- **No hero images / blank thumbnails** — events without a `hero_image` fall back
-  to `/placeholder-hero.svg`; re-seed the backend with `seed_demo` (which
-  generates a banner per event) to populate them.
-- **`tsc --noEmit` passes but `tsc -b` fails (or vice-versa)** — `tsc -b` is the
-  real typecheck (project references); `--noEmit` is a no-op here. Always use
-  `npm run typecheck`.
+- **CORS errors / "connection test" fails** — verify the backend is running and
+  reachable at the configured URL (in deployed environments Caddy proxies `/api/*` on
+  the same origin; in local dev set Settings to `http://localhost:8000`).
+- **Geolocation does nothing** — requires a secure origin (`https://` or `localhost`).
+- **Resetting a custom API URL** — open Settings and click **Reset to default**
+  (clears `terminschleuder.apiBaseUrl` in `localStorage` and reverts to
+  `window.location.origin`).
+- **`tsc --noEmit` passes but `tsc -b` fails** — `tsc -b` is the real typecheck
+  (project references); always use `npm run typecheck`.
 
 ## License
 

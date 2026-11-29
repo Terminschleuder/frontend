@@ -8,7 +8,7 @@ export const EARTH_RADIUS_KM = 6371;
 const toRad = (deg: number): number => (deg * Math.PI) / 180;
 
 /** Great-circle distance between two points (km). Mirrors the backend's
- * PostGIS geography distance so the demo can show consistent values. */
+ * PostGIS geography distance so the frontend shows consistent values. */
 export function haversineKm(a: LatLng, b: LatLng): number {
   const dLat = toRad(b.lat - a.lat);
   const dLon = toRad(b.lon - a.lon);

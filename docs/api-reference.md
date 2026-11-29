@@ -1,15 +1,15 @@
 # API reference (client perspective)
 
-This documents **only the read-only endpoints the demo client consumes**. For the
+This documents **only the read-only endpoints the frontend consumes**. For the
 authoritative backend contract (status codes, error bodies, permissions), see the
 backend's `docs/api-reference.md`.
 
 ## Conventions
 
-- **Configurable base URL.** All requests go to the base URL set in the browser (Settings
-  page), persisted to `localStorage`, which overrides the built-in default
-  (`https://terminschleuder.online`). `VITE_DEFAULT_API_URL` may override that default at
-  build time.
+- **Same-origin default + configurable base URL.** Requests default to
+  `window.location.origin` (same-origin behind Caddy in deployed environments) and can be
+  overridden in Settings (`localStorage` key `terminschleuder.apiBaseUrl`) or at build time
+  via `VITE_DEFAULT_API_URL`.
 - **Read-only `GET` only.** The SPA never authenticates or writes; CORS is enabled for
   `GET/HEAD/OPTIONS` from all origins on the backend.
 - **Trailing slashes.** The client requests collection and detail URLs **with** a
