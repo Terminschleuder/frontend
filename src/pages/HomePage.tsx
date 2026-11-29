@@ -80,6 +80,14 @@ export function HomePage() {
           >
             Explore the API
           </a>
+          <a
+            href={joinUrl(exampleOrigin, "/admin/")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            Backend / Admin
+          </a>
         </div>
       </section>
 

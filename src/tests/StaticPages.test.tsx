@@ -22,6 +22,9 @@ describe("HomePage", () => {
     expect(
       screen.getByRole("link", { name: /browse cities/i }),
     ).toHaveAttribute("href", "/cities");
+    expect(
+      screen.getByRole("link", { name: /backend \/ admin/i }),
+    ).toHaveAttribute("href", `${TEST_API_URL}/admin/`);
     expect(screen.getByText(new RegExp(TEST_API_URL))).toBeInTheDocument();
   });
 });

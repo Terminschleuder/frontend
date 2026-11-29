@@ -14,7 +14,7 @@ is for and which read-only API capabilities it uses.
 The public landing page (migrated from the backend's former marketing template):
 
 - Project summary with primary calls to action (**Explore events**, **Browse cities**,
-  **Explore the API**).
+  **Explore the API**, **Backend / Admin**).
 - Platform capability overview (proximity search, city gazetteer, ingestion & provenance,
   multi-tenant ownership, read-only public API, open web frontend).
 - Live API `curl` + JSON example dynamically bound to the active origin / configured API URL.
