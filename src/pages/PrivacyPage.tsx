@@ -62,8 +62,8 @@ export function PrivacyPage() {
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <code>terminschleuder.theme</code> — remembers your light/dark mode
-            choice.
+            <code>terminschleuder.theme</code> — remembers your light, dark, or
+            auto theme choice.
           </li>
           <li>
             <code>terminschleuder.apiBaseUrl</code> — remembers an optional

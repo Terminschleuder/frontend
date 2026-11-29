@@ -4,14 +4,17 @@ This is a visitor and contributor guide to the terminschleuder frontend: what ea
 is for and which read-only API capabilities it uses.
 
 > Routes are defined in `src/router.tsx`. The default route (`/`) is the Home / project
-> overview page.
+> overview page. When accessed on `terminschleuder.online` or `www.terminschleuder.online`,
+> a red **testing environment banner** is displayed at the top of every page. A tristate
+> **Light / Dark / Auto** theme switcher in the header follows OS `prefers-color-scheme`
+> by default (`Auto`) or locks to `Light`/`Dark` (persisted in `localStorage`).
 
 ## Home & About — `/` and `/about`
 
 The public landing page (migrated from the backend's former marketing template):
 
 - Project summary with primary calls to action (**Explore events**, **Browse cities**,
-  **Explore the API**).
+  **Explore the API**, **Backend / Admin**).
 - Platform capability overview (proximity search, city gazetteer, ingestion & provenance,
   multi-tenant ownership, read-only public API, open web frontend).
 - Live API `curl` + JSON example dynamically bound to the active origin / configured API URL.

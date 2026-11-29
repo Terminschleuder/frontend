@@ -20,6 +20,12 @@ RUN npm run build
 # --- runtime stage ---------------------------------------------------------
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 
+# Apply Alpine security updates (e.g. brotli-libs CVE fixes) before dropping
+# back to the unprivileged nginx user.
+USER root
+RUN apk upgrade --no-cache
+USER nginx
+
 # Static assets. The unprivileged image serves from the same root as nginx.
 COPY --from=build /app/dist /usr/share/nginx/html
 

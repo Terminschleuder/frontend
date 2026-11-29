@@ -107,6 +107,10 @@ committing. Run them inside the `node:22-alpine` container (above), not on the h
   imports; they must never be imported at module top level or the whole Leaflet bundle
   lands in the initial chunk. jsdom cannot render a real map, so map tests are
   avoided — test the wrappers' data shape, not the tiles.
+- **Tailwind CSS v4 dark mode requires `@custom-variant dark`.** In Tailwind v4,
+  `dark:` defaults to `@media (prefers-color-scheme: dark)` rather than `.dark`. Keep
+  `@custom-variant dark (&:where(.dark, .dark *));` in `src/styles.css` so the tristate
+  Light/Dark/Auto switcher controls dark styles properly (including in Safari).
 - **Geolocation needs a secure origin.** `navigator.geolocation` is only available on
   `https://` or `localhost`; on plain HTTP non-localhost it silently won't work.
 

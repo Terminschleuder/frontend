@@ -23,6 +23,9 @@ A single built image runs against *any* environment (`terminschleuder.de` produc
   [`Terminschleuder/deployment`](https://github.com/Terminschleuder/deployment), where
   Caddy routes `/api/*`, `/admin/*`, `/media/*`, and `/static/*` to the backend and `/*`
   to this frontend).
+- When served on `terminschleuder.online` or `www.terminschleuder.online`, `TestingBanner`
+  automatically renders a red top notice so the same container image clearly distinguishes
+  testing from production (`terminschleuder.de`) at runtime.
 - A user-set URL is persisted to `localStorage` (`terminschleuder.apiBaseUrl`) and
   always wins over the default.
 - It can be changed any time from the **Settings** page (gear icon); "Reset to default"
@@ -97,7 +100,7 @@ Key points:
 | Build | Vite 8 | dev server + production bundler |
 | UI | React 19 + TypeScript (`strict`) | React Router v7 |
 | Data | TanStack Query v5 | caching, pagination, loading/error/empty states |
-| Styling | Tailwind CSS v4 | shadcn-style primitives, dark mode toggle |
+| Styling | Tailwind CSS v4 | shadcn-style primitives, class-based `@custom-variant dark` + tristate Light / Dark / Auto switcher |
 | Maps | react-leaflet v5 + Leaflet | OpenStreetMap tiles, geolocation; **lazy-loaded** |
 | Validation | zod | runtime response-shape validation (drift detector) |
 | Types | openapi-typescript | generated from backend OpenAPI → `src/api/schema.ts` |
