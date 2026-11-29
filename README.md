@@ -45,7 +45,7 @@ rebuild**.
 
 - **Vite + React 19 + TypeScript** (`strict`), React Router v7
 - **TanStack Query v5** (caching, pagination, loading/error/empty states)
-- **Tailwind CSS v4** + shadcn-style primitives, dark mode toggle
+- **Tailwind CSS v4** + shadcn-style primitives, tristate Light / Dark / Auto theme switcher
 - **react-leaflet** + OpenStreetMap tiles, "use my location" geolocation
 - **zod** runtime validation of response shapes (drift detector)
 - **openapi-typescript** — types generated from the backend's OpenAPI schema
@@ -181,7 +181,8 @@ build and publish. Direct pushes to `main` are blocked by branch protection.
 ## Features & pages
 
 - **Home & About** (`/` and `/about`) — project landing page, feature overview,
-  quick links to Events/Cities/API docs, and live API example using the active origin.
+  quick links to Events, Cities, API docs, and the Backend / Admin backoffice (`/admin/`),
+  plus a live API example using the active origin.
 - **Events** (`/events`) — proximity toggle (near a city / near coordinates with
   "use my location" / none), exact `city` filter vs `near_city` — both as typeable
   city comboboxes — plus organization / event-type / attendance / date-range filters,
@@ -196,6 +197,9 @@ build and publish. Direct pushes to `main` are blocked by branch protection.
   and **Categories** (`/categories`).
 - **Legal pages** — **Imprint / Impressum** (`/imprint`, `/impressum`) and **Privacy
   Policy / Datenschutzerklärung** (`/privacy`, `/datenschutz`).
+- **Testing environment banner** — automatically displays a prominent red top banner
+  when accessed via `terminschleuder.online` or `www.terminschleuder.online` so visitors
+  cannot mistake the testing server for production (`terminschleuder.de`).
 - **Settings** (`/settings`) — API base URL configuration, connection test, links to
   Swagger/ReDoc/OpenAPI schema, and list of endpoints consumed.
 

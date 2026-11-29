@@ -9,6 +9,20 @@
       content="terminschleuder — geospatial events discovery platform for finding local meetups, workshops, and conferences near you."
     />
     <title>terminschleuder — events, nearby, now</title>
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("terminschleuder.theme") || "auto";
+          var isDark =
+            pref === "dark" ||
+            (pref !== "light" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.dataset.theme = pref;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
