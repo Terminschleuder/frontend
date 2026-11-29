@@ -181,7 +181,8 @@ build and publish. Direct pushes to `main` are blocked by branch protection.
 ## Features & pages
 
 - **Home & About** (`/` and `/about`) — project landing page, feature overview,
-  quick links to Events/Cities/API docs, and live API example using the active origin.
+  quick links to Events, Cities, API docs, and the Backend / Admin backoffice (`/admin/`),
+  plus a live API example using the active origin.
 - **Events** (`/events`) — proximity toggle (near a city / near coordinates with
   "use my location" / none), exact `city` filter vs `near_city` — both as typeable
   city comboboxes — plus organization / event-type / attendance / date-range filters,
